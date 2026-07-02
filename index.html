@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LTR Visa Pre-screening Assistant</title>
+  <style>
+    :root {
+      --navy: #12345b;
+      --navy-2: #0d2747;
+      --green: #17805d;
+      --green-soft: #e8f5ef;
+      --gray-50: #f7f9fc;
+      --gray-100: #eef2f7;
+      --gray-200: #d9e1ec;
+      --gray-500: #657386;
+      --gray-700: #334155;
+      --amber: #b7791f;
+      --amber-soft: #fff7e6;
+      --red: #b42318;
+      --red-soft: #fff1f0;
+      --white: #ffffff;
+      --shadow: 0 10px 28px rgba(18, 52, 91, 0.08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--gray-50);
+      color: var(--gray-700);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: var(--navy);
+      color: var(--white);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 6px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .brand strong {
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav a {
+      color: rgba(255, 255, 255, 0.78);
+      text-decoration: none;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      padding: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      color: var(--navy-2);
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: var(--gray-500);
+      font-size: 14px;
+    }
+
+    .officer {
+      min-width: 190px;
+      text-align: right;
+      color: var(--gray-500);
+      font-size: 13px;
+    }
+
+    .officer strong {
+      display: block;
+      color: var(--navy-2);
+      font-size: 14px;
+    }
+
+    .content {
+      padding: 28px;
+      display: grid;
+      gap: 22px;
+    }
+
+    .banner {
+      background: #eaf1f8;
+      border: 1px solid #cddbed;
+      border-left: 4px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      color: var(--navy-2);
+      font-size: 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .metric {
+      padding: 18px;
+      display: grid;
+      gap: 8px;
+      min-height: 120px;
+    }
+
+    .metric span {
+      color: var(--gray-500);
+      font-size: 13px;
+    }
+
+    .metric strong {
+      color: var(--navy-2);
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .metric small {
+      color: var(--gray-500);
+      font-size: 12px;
+    }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: minmax(310px, 0.92fr) minmax(420px, 1.35fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 22px;
+    }
+
+    .card-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .card-header h2 {
+      color: var(--navy-2);
+      font-size: 16px;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--gray-500);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--gray-200);
+      border-radius: 6px;
+      background: var(--white);
+      color: var(--gray-700);
+      padding: 9px 10px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(18, 52, 91, 0.12);
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--gray-200);
+      border-radius: 7px;
+      background: var(--gray-50);
+    }
+
+    .check-row strong {
+      color: var(--navy-2);
+      font-size: 14px;
+    }
+
+    .check-row span {
+      color: var(--gray-500);
+      display: block;
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill.green {
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .pill.amber {
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .pill.red {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .pill.navy {
+      color: var(--navy);
+      background: #eaf1f8;
+    }
+
+    .result-card {
+      display: grid;
+      gap: 16px;
+    }
+
+    .recommendation {
+      background: linear-gradient(180deg, #ffffff 0%, #f5f9fd 100%);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .recommendation h3 {
+      color: var(--navy-2);
+      font-size: 20px;
+    }
+
+    .confidence {
+      display: grid;
+      gap: 8px;
+    }
+
+    .bar {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--gray-100);
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 72%;
+      background: var(--green);
+    }
+
+    .schema-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .schema-item {
+      border-left: 3px solid var(--gray-200);
+      padding-left: 12px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .schema-item strong {
+      color: var(--navy-2);
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    .schema-item p,
+    .schema-item li {
+      color: var(--gray-700);
+      font-size: 14px;
+    }
+
+    .schema-preview {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid var(--gray-200);
+      border-radius: 7px;
+      background: #f8fafc;
+      color: var(--navy-2);
+      padding: 12px;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .evidence-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .evidence-item {
+      display: grid;
+      gap: 6px;
+      border: 1px solid var(--gray-200);
+      border-radius: 7px;
+      padding: 12px;
+      background: var(--white);
+    }
+
+    .evidence-item strong {
+      color: var(--navy-2);
+      font-size: 14px;
+    }
+
+    .evidence-item span {
+      color: var(--gray-500);
+      font-size: 12px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .action-button {
+      border: 1px solid var(--gray-200);
+      border-radius: 7px;
+      background: var(--white);
+      color: var(--navy-2);
+      min-height: 44px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .action-button.primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+    }
+
+    .action-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(18, 52, 91, 0.12);
+    }
+
+    .review-status {
+      margin-top: 14px;
+      border-radius: var(--radius);
+      background: var(--green-soft);
+      border: 1px solid #c1e7d5;
+      color: #0d5d43;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid var(--gray-200);
+      font-size: 13px;
+    }
+
+    th {
+      color: var(--gray-500);
+      text-transform: uppercase;
+      font-size: 11px;
+      background: var(--gray-50);
+    }
+
+    td {
+      color: var(--gray-700);
+    }
+
+    .footer-note {
+      color: var(--gray-500);
+      font-size: 12px;
+      text-align: center;
+      padding-bottom: 8px;
+    }
+
+    @media (max-width: 1120px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .two-column {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        padding: 16px;
+      }
+
+      .nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sidebar-note {
+        margin-top: 0;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px;
+      }
+
+      .officer {
+        text-align: left;
+      }
+
+      .content {
+        padding: 18px;
+      }
+
+      .summary-grid,
+      .form-grid,
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>LTR Visa Pre-screening</strong>
+        <span>Officer Review Workspace</span>
+      </div>
+      <nav class="nav" aria-label="Prototype sections">
+        <a class="active" href="#dashboard">Dashboard</a>
+        <a href="#applicant">Applicant Input</a>
+        <a href="#documents">Documents</a>
+        <a href="#result">AI Result</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#review">Human Review</a>
+      </nav>
+      <div class="sidebar-note">
+        Mock data only. No BOI system connection, no real personal data, no automated visa approval.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>LTR Visa Pre-screening Assistant</h1>
+          <p class="subtitle">Eligibility summary for Visa Officer review and follow-up.</p>
+        </div>
+        <div class="officer">
+          <span>Review owner</span>
+          <strong id="topReviewOwner">Officer Team A</strong>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="banner" role="note">
+          AI pre-screening is advisory only. A Visa Officer must review the evidence, request missing information, and record the final human decision.
+        </section>
+
+        <section id="dashboard" class="summary-grid" aria-label="Dashboard summary">
+          <article class="card metric">
+            <span>Applicant</span>
+            <strong id="metricApplicant">-</strong>
+            <small id="metricApplicantId">-</small>
+          </article>
+          <article class="card metric">
+            <span>Intended LTR Type</span>
+            <strong id="metricType">-</strong>
+            <small id="metricRecommendedType">-</small>
+          </article>
+          <article class="card metric">
+            <span>Confidence Signal</span>
+            <strong id="metricConfidence">-</strong>
+            <small>Evidence completeness and criteria fit</small>
+          </article>
+          <article class="card metric">
+            <span>Recommended Action</span>
+            <strong id="metricAction">-</strong>
+            <small>Human review required</small>
+          </article>
+        </section>
+
+        <section class="two-column">
+          <div class="stack">
+            <article id="applicant" class="card">
+              <div class="card-header">
+                <h2>Applicant Input Form</h2>
+                <span class="pill navy">Mock Record</span>
+              </div>
+              <div class="card-body">
+                <form class="form-grid">
+                  <label>Applicant ID
+                    <input id="applicantId" type="text">
+                  </label>
+                  <label>Applicant Name
+                    <input id="applicantName" type="text">
+                  </label>
+                  <label>Age
+                    <input id="age" type="number">
+                  </label>
+                  <label>Nationality
+                    <input id="nationality" type="text">
+                  </label>
+                  <label>Annual Income
+                    <input id="annualIncome" type="text">
+                  </label>
+                  <label>Occupation
+                    <input id="occupation" type="text">
+                  </label>
+                  <label>Employer Type
+                    <select id="employerType">
+                      <option>Public company</option>
+                      <option>Private company</option>
+                      <option>Startup</option>
+                      <option>Self-employed</option>
+                    </select>
+                  </label>
+                  <label>Work Mode
+                    <select id="workMode">
+                      <option>Remote for overseas employer</option>
+                      <option>Thailand-based</option>
+                      <option>Hybrid</option>
+                    </select>
+                  </label>
+                  <label class="full">Intended LTR Type
+                    <select id="intendedType">
+                      <option>Work-from-Thailand Professional</option>
+                      <option>Wealthy Global Citizen</option>
+                      <option>Wealthy Pensioner</option>
+                      <option>Highly Skilled Professional</option>
+                    </select>
+                  </label>
+                </form>
+              </div>
+            </article>
+
+            <article id="documents" class="card">
+              <div class="card-header">
+                <h2>Document Checklist</h2>
+                <span id="checklistStatus" class="pill amber">Needs Follow-up</span>
+              </div>
+              <div class="card-body">
+                <div id="checklist" class="checklist"></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="stack">
+            <article id="result" class="card">
+              <div class="card-header">
+                <h2>AI Pre-screening Result</h2>
+                <span class="pill amber">Advisory Only</span>
+              </div>
+              <div class="card-body result-card">
+                <div class="recommendation">
+                  <span class="pill green" id="recommendedTypePill">-</span>
+                  <h3 id="answerSummary">-</h3>
+                  <p id="resultNarrative">-</p>
+                  <div class="confidence">
+                    <strong id="confidenceLabel">Confidence: -</strong>
+                    <div class="bar" aria-hidden="true"><span id="confidenceBar"></span></div>
+                  </div>
+                </div>
+                <div class="schema-grid">
+                  <div class="schema-item">
+                    <strong>missing_information</strong>
+                    <ul id="missingInformation"></ul>
+                  </div>
+                  <div class="schema-item">
+                    <strong>recommended_action</strong>
+                    <p id="recommendedActionText">-</p>
+                  </div>
+                  <div class="schema-item">
+                    <strong>review_owner</strong>
+                    <p id="reviewOwnerText">-</p>
+                  </div>
+                  <div class="schema-item">
+                    <strong>output_schema</strong>
+                    <pre id="schemaPreview" class="schema-preview"></pre>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article id="evidence" class="card">
+              <div class="card-header">
+                <h2>Evidence Panel</h2>
+                <span class="pill navy">Source Evidence</span>
+              </div>
+              <div class="card-body">
+                <div id="evidenceList" class="evidence-list"></div>
+              </div>
+            </article>
+
+            <article id="review" class="card">
+              <div class="card-header">
+                <h2>Human Review Action Panel</h2>
+                <span class="pill red">Officer Decision Required</span>
+              </div>
+              <div class="card-body">
+                <div class="action-grid">
+                  <button class="action-button primary" type="button" data-action="Request missing documents">Request Docs</button>
+                  <button class="action-button" type="button" data-action="Escalate to senior officer">Escalate</button>
+                  <button class="action-button" type="button" data-action="Mark ready for formal review">Ready for Review</button>
+                </div>
+                <div id="reviewStatus" class="review-status">
+                  No final decision has been made. Select an officer action to record the next review step.
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Mock data table">
+          <div class="card-header">
+            <h2>Mock Applicant Queue</h2>
+            <span class="pill navy">Demo Dataset</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Applicant ID</th>
+                  <th>Name</th>
+                  <th>Nationality</th>
+                  <th>Intended Type</th>
+                  <th>AI Recommended Type</th>
+                  <th>Confidence</th>
+                  <th>Action</th>
+                  <th>Owner</th>
+                </tr>
+              </thead>
+              <tbody id="queueRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <p class="footer-note">Prototype for demonstration only. It uses synthetic mock data and does not connect to any government system.</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const applicants = [
+      {
+        applicant_id: "LTR-2026-001",
+        applicant_name: "Mock Applicant A",
+        age: 45,
+        nationality: "Japan",
+        annual_income: "120,000 USD",
+        occupation: "Software Consultant",
+        employer_type: "Public company",
+        work_mode: "Remote for overseas employer",
+        intended_ltr_type: "Work-from-Thailand Professional",
+        passport_status: "Valid",
+        bank_statement_status: "Provided",
+        employment_certificate_status: "Provided",
+        tax_return_status: "Missing",
+        insurance_status: "Provided",
+        ai_recommended_type: "Work-from-Thailand Professional",
+        confidence_signal: "High",
+        missing_information: ["Tax Return"],
+        recommended_action: "Request More Information",
+        review_owner: "Officer Team A",
+        evidence_source: [
+          "Passport validity date indicates active travel document.",
+          "Bank statement shows income deposits consistent with declared annual income.",
+          "Employment certificate names overseas employer and remote work arrangement.",
+          "Tax return is missing and should be requested before formal review."
+        ]
+      },
+      {
+        applicant_id: "MOCK-LTR-2026-002",
+        applicant_name: "Maya Chen",
+        age: 57,
+        nationality: "Singaporean",
+        annual_income: "USD 68,000",
+        occupation: "Investment Advisor",
+        employer_type: "Self-employed",
+        work_mode: "Hybrid",
+        intended_ltr_type: "Wealthy Global Citizen",
+        passport_status: "Valid",
+        bank_statement_status: "Provided",
+        employment_certificate_status: "Not applicable",
+        tax_return_status: "Provided",
+        insurance_status: "Provided",
+        ai_recommended_type: "Wealthy Global Citizen",
+        confidence_signal: "Medium",
+        missing_information: ["Additional asset ownership evidence"],
+        recommended_action: "Escalate for asset evidence assessment.",
+        review_owner: "Senior Officer Queue",
+        evidence_source: [
+          "Tax return and bank statement are present.",
+          "Self-employment profile needs supporting asset documentation.",
+          "Insurance document appears complete in the mock file."
+        ]
+      },
+      {
+        applicant_id: "MOCK-LTR-2026-003",
+        applicant_name: "Jordan Patel",
+        age: 34,
+        nationality: "British",
+        annual_income: "USD 112,000",
+        occupation: "Cloud Architect",
+        employer_type: "Private company",
+        work_mode: "Thailand-based",
+        intended_ltr_type: "Highly Skilled Professional",
+        passport_status: "Valid",
+        bank_statement_status: "Provided",
+        employment_certificate_status: "Provided",
+        tax_return_status: "Provided",
+        insurance_status: "Provided",
+        ai_recommended_type: "Highly Skilled Professional",
+        confidence_signal: "High",
+        missing_information: [],
+        recommended_action: "Mark ready for formal human review.",
+        review_owner: "Officer Team B",
+        evidence_source: [
+          "All required mock documents are present.",
+          "Occupation aligns with highly skilled professional category.",
+          "Income evidence is consistent across bank and tax documents."
+        ]
+      }
+    ];
+
+    const activeApplicant = applicants[0];
+
+    const fields = {
+      applicantId: "applicant_id",
+      applicantName: "applicant_name",
+      age: "age",
+      nationality: "nationality",
+      annualIncome: "annual_income",
+      occupation: "occupation",
+      employerType: "employer_type",
+      workMode: "work_mode",
+      intendedType: "intended_ltr_type"
+    };
+
+    const documentFields = [
+      ["Passport", "passport_status"],
+      ["Bank Statement", "bank_statement_status"],
+      ["Employment Certificate", "employment_certificate_status"],
+      ["Tax Return", "tax_return_status"],
+      ["Health Insurance", "insurance_status"]
+    ];
+
+    function statusClass(status) {
+      const normalized = status.toLowerCase();
+      if (normalized.includes("valid") || normalized.includes("provided")) return "green";
+      if (normalized.includes("missing") || normalized.includes("unclear")) return "amber";
+      return "navy";
+    }
+
+    function confidenceWidth(signal) {
+      return { High: "92%", Medium: "68%", Low: "38%" }[signal] || "50%";
+    }
+
+    function renderApplicant(applicant) {
+      Object.entries(fields).forEach(([elementId, key]) => {
+        document.getElementById(elementId).value = applicant[key];
+      });
+
+      document.getElementById("topReviewOwner").textContent = applicant.review_owner;
+      document.getElementById("metricApplicant").textContent = applicant.applicant_name;
+      document.getElementById("metricApplicantId").textContent = applicant.applicant_id;
+      document.getElementById("metricType").textContent = applicant.intended_ltr_type;
+      document.getElementById("metricRecommendedType").textContent = "AI recommends: " + applicant.ai_recommended_type;
+      document.getElementById("metricConfidence").textContent = applicant.confidence_signal;
+      document.getElementById("metricAction").textContent = applicant.recommended_action.split(" ").slice(0, 3).join(" ");
+
+      const checklist = document.getElementById("checklist");
+      checklist.innerHTML = "";
+      documentFields.forEach(([label, key]) => {
+        const status = applicant[key];
+        const row = document.createElement("div");
+        row.className = "check-row";
+        row.innerHTML = `
+          <div>
+            <strong>${label}</strong>
+            <span>${key}</span>
+          </div>
+          <span class="pill ${statusClass(status)}">${status}</span>
+        `;
+        checklist.appendChild(row);
+      });
+
+      document.getElementById("recommendedTypePill").textContent = applicant.ai_recommended_type;
+      document.getElementById("answerSummary").textContent = "Potential fit for " + applicant.ai_recommended_type;
+      document.getElementById("resultNarrative").textContent =
+        "The mock evidence suggests the applicant may match the selected LTR category, but the file is not complete enough for final review.";
+      document.getElementById("confidenceLabel").textContent = "Confidence: " + applicant.confidence_signal;
+      document.getElementById("confidenceBar").style.width = confidenceWidth(applicant.confidence_signal);
+      document.getElementById("recommendedActionText").textContent = applicant.recommended_action;
+      document.getElementById("reviewOwnerText").textContent = applicant.review_owner;
+
+      const missing = document.getElementById("missingInformation");
+      missing.innerHTML = "";
+      const missingItems = applicant.missing_information.length ? applicant.missing_information : ["No missing information identified in mock record."];
+      missingItems.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        missing.appendChild(li);
+      });
+
+      const outputSchema = {
+        answer_summary: "Potential fit for " + applicant.ai_recommended_type,
+        source_evidence: applicant.evidence_source,
+        confidence_signal: applicant.confidence_signal,
+        missing_information: applicant.missing_information,
+        recommended_action: applicant.recommended_action,
+        review_owner: applicant.review_owner
+      };
+      document.getElementById("schemaPreview").textContent = JSON.stringify(outputSchema, null, 2);
+
+      const evidence = document.getElementById("evidenceList");
+      evidence.innerHTML = "";
+      applicant.evidence_source.forEach((source, index) => {
+        const item = document.createElement("div");
+        item.className = "evidence-item";
+        item.innerHTML = `
+          <strong>Evidence ${index + 1}</strong>
+          <span>${source}</span>
+        `;
+        evidence.appendChild(item);
+      });
+    }
+
+    function renderQueue() {
+      const rows = document.getElementById("queueRows");
+      rows.innerHTML = "";
+      applicants.forEach((applicant) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${applicant.applicant_id}</td>
+          <td>${applicant.applicant_name}</td>
+          <td>${applicant.nationality}</td>
+          <td>${applicant.intended_ltr_type}</td>
+          <td>${applicant.ai_recommended_type}</td>
+          <td><span class="pill ${applicant.confidence_signal === "High" ? "green" : "amber"}">${applicant.confidence_signal}</span></td>
+          <td>${applicant.recommended_action}</td>
+          <td>${applicant.review_owner}</td>
+        `;
+        rows.appendChild(row);
+      });
+    }
+
+    document.querySelectorAll(".action-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.getElementById("reviewStatus").textContent =
+          button.dataset.action + " recorded by Visa Officer. This is a review workflow action, not a visa approval.";
+      });
+    });
+
+    renderApplicant(activeApplicant);
+    renderQueue();
+  </script>
+</body>
+</html>
